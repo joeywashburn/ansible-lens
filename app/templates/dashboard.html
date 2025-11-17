@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 mb-1" style="font-weight: 700; letter-spacing: -1px;">
+            Job Reports
+        </h1>
+        <p class="text-muted mb-0">
+            <i class="bi bi-activity me-1"></i>
+            Monitor and analyze your Ansible automation jobs
+        </p>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form method="get" action="/" class="d-flex">
+            <input type="text" name="search" class="form-control me-2" placeholder="Search job names..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+            {% if search_query %}
+            <a href="/" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-x-circle"></i> Clear
+            </a>
+            {% endif %}
+        </form>
+    </div>
+    <div class="col-md-6">
+        <div class="filter-pills d-flex justify-content-end gap-2">
+            <a href="/" class="badge bg-secondary badge-large {% if not current_status %}active{% endif %}">
+                <i class="bi bi-list"></i> All
+            </a>
+            <a href="/?status=successful" class="badge bg-success badge-large {% if current_status == 'successful' %}active{% endif %}">
+                <i class="bi bi-check-circle"></i> Successful
+            </a>
+            <a href="/?status=failed" class="badge bg-danger badge-large {% if current_status == 'failed' %}active{% endif %}">
+                <i class="bi bi-x-circle"></i> Failed
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Table -->
+{% if reports %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="5%" class="text-center">Status</th>
+                                <th width="25%">Job Name</th>
+                                <th width="15%">Playbook</th>
+                                <th width="15%">Execution Time</th>
+                                <th width="10%" class="text-center">Hosts</th>
+                                <th width="15%" class="text-center">Success Rate</th>
+                                <th width="10%" class="text-center">Duration</th>
+                                <th width="5%" class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr class="job-row" onclick="window.location='/report/{{ report.job_id }}'" style="cursor: pointer;">
+                                <td class="text-center align-middle">
+                                    <span class="status-icon text-{{ report.status_display.color }}" title="{{ report.status_display.text }}">
+                                        {{ report.status_display.icon }}
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    <strong>{{ report.job_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="bi bi-hash"></i>{{ report.job_id }}
+                                        {% if report.inventory %}
+                                        | <i class="bi bi-servers"></i> {{ report.inventory }}
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td class="align-middle">
+                                    {% if report.playbook %}
+                                    <code class="text-muted">{{ report.playbook }}</code>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ report.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <span class="badge bg-success rounded-pill">{{ report.successful_hosts }}</span>
+                                    {% if report.failed_hosts > 0 %}
+                                    <span class="badge bg-danger rounded-pill">{{ report.failed_hosts }}</span>
+                                    {% endif %}
+                                    {% if report.unreachable_hosts > 0 %}
+                                    <span class="badge bg-warning rounded-pill">{{ report.unreachable_hosts }}</span>
+                                    {% endif %}
+                                    <br>
+                                    <small class="text-muted">of {{ report.total_hosts }}</small>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <div class="success-rate-bar me-2" style="width: 80px;">
+                                            <div class="success-rate-fill
+                                                {% if report.success_rate == 100 %}bg-success
+                                                {% elif report.success_rate >= 80 %}bg-info
+                                                {% elif report.success_rate >= 50 %}bg-warning
+                                                {% else %}bg-danger
+                                                {% endif %}"
+                                                style="width: {{ report.success_rate }}%">
+                                            </div>
+                                        </div>
+                                        <small class="fw-bold">{{ report.success_rate }}%</small>
+                                    </div>
+                                </td>
+                                <td class="align-middle text-center">
+                                    {% if report.duration %}
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i>
+                                        {{ report.duration_formatted }}
+                                    </small>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a href="/report/{{ report.job_id }}" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation()">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info text-center" role="alert">
+            <i class="bi bi-info-circle me-2"></i>
+            {% if search_query or current_status %}
+            No reports found matching your filters. <a href="/" class="alert-link">Clear filters</a>
+            {% else %}
+            No job reports yet. Once {{ platform_short }} sends webhook notifications, they will appear here.
+            {% endif %}
+        </div>
+
+        <!-- Setup Instructions -->
+        {% if not search_query and not current_status %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-gear me-2"></i>
+                    Setup Instructions
+                </h5>
+                <p class="card-text">To start receiving reports, configure {{ platform_name }} to send webhooks:</p>
+                <ol>
+                    <li>In {{ platform_short }}, go to <strong>Notifications</strong></li>
+                    <li>Create a new <strong>Webhook</strong> notification</li>
+                    <li>Set the URL to: <code>http://your-server:{{ request.url.port }}/webhook</code></li>
+                    <li>Enable on <strong>Success</strong> and <strong>Failure</strong> events</li>
+                    <li>Associate the notification with your job templates</li>
+                </ol>
+                <p class="mb-0">
+                    <i class="bi bi-book me-1"></i>
+                    See the setup guide in the README for more details.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh every 30 seconds if on main dashboard
+    {% if not search_query and not current_status %}
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+    {% endif %}
+</script>
+{% endblock %}

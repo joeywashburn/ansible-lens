@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-body-bg: #f5f7fa;
+            --bs-body-color: #2d3748;
+            --card-bg: #ffffff;
+            --card-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+            --card-hover-shadow: 0 10px 25px rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.05);
+            --table-bg: #ffffff;
+            --table-hover-bg: #f7fafc;
+            --border-color: #e2e8f0;
+            --footer-bg: #ffffff;
+            --footer-color: #718096;
+            --navbar-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #667eea;
+            --accent-hover: #5a67d8;
+        }
+
+        [data-bs-theme="dark"] {
+            --bs-body-bg: #0f172a;
+            --bs-body-color: #e2e8f0;
+            --card-bg: #1e293b;
+            --card-shadow: 0 1px 3px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.8);
+            --card-hover-shadow: 0 10px 25px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.4);
+            --table-bg: #1e293b;
+            --table-hover-bg: #334155;
+            --border-color: #334155;
+            --footer-bg: #1e293b;
+            --footer-color: #94a3b8;
+            --navbar-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --accent-color: #818cf8;
+            --accent-hover: #6366f1;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            font-weight: 400;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .display-5 {
+            font-weight: 800;
+            letter-spacing: -0.05em;
+        }
+
+        code, pre {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        }
+
+        .navbar {
+            background: var(--navbar-bg) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(.4,0,.2,1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(-2px);
+        }
+
+        .status-icon {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .success-rate-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+
+        .success-rate-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .job-card {
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .stats-card {
+            border-left: 4px solid;
+        }
+
+        .stats-card.success {
+            border-left-color: #28a745;
+        }
+
+        .stats-card.danger {
+            border-left-color: #dc3545;
+        }
+
+        .stats-card.warning {
+            border-left-color: #ffc107;
+        }
+
+        .stats-card.info {
+            border-left-color: #17a2b8;
+        }
+
+        .host-status {
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-item {
+            padding: 0.75rem;
+            border-left: 3px solid #dee2e6;
+            margin-bottom: 0.5rem;
+            background-color: #fff;
+            border-radius: 0.25rem;
+        }
+
+        .task-item.success {
+            border-left-color: #28a745;
+        }
+
+        .task-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .badge-large {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 1rem;
+            border-left: 2px solid #dee2e6;
+        }
+
+        .timeline-item:last-child {
+            border-left: none;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #007bff;
+        }
+
+        .filter-pills .badge {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(.4,0,.2,1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .filter-pills .badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+
+        /* Table row styles */
+        .job-row {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .job-row:hover {
+            background-color: var(--table-hover-bg) !important;
+            border-left-color: var(--accent-color);
+        }
+
+        .table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: var(--footer-color);
+            padding: 1rem 0.75rem;
+            background-color: var(--table-bg);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table {
+            color: var(--bs-body-color);
+        }
+
+        .table-light {
+            background-color: var(--table-bg) !important;
+        }
+
+        footer {
+            background-color: var(--footer-bg) !important;
+            color: var(--footer-color) !important;
+            border-top: 1px solid var(--border-color) !important;
+        }
+
+        /* Dark mode toggle button */
+        .theme-toggle {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none !important;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        /* Modern button styles */
+        .btn-primary {
+            background: var(--accent-color);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        /* Form controls */
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Badge improvements */
+        .badge {
+            font-weight: 500;
+            padding: 0.35rem 0.65rem;
+        }
+
+        /* Ensure status colors work in both themes */
+        .badge.bg-success {
+            background-color: #10b981 !important;
+            color: white !important;
+        }
+
+        .badge.bg-danger {
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+
+        .badge.bg-warning {
+            background-color: #f59e0b !important;
+            color: white !important;
+        }
+
+        .badge.bg-info {
+            background-color: #3b82f6 !important;
+            color: white !important;
+        }
+
+        .badge.bg-secondary {
+            background-color: #6b7280 !important;
+            color: white !important;
+        }
+
+        /* Text colors that work in both themes */
+        .text-success {
+            color: #10b981 !important;
+        }
+
+        .text-danger {
+            color: #ef4444 !important;
+        }
+
+        .text-warning {
+            color: #f59e0b !important;
+        }
+
+        .text-info {
+            color: #3b82f6 !important;
+        }
+
+        /* Muted text adapts to theme */
+        .text-muted {
+            color: var(--footer-color) !important;
+        }
+
+        /* Alert styling */
+        .alert {
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+        }
+
+        .alert-info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        /* Code blocks */
+        code {
+            background-color: var(--border-color);
+            color: var(--bs-body-color);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        /* Stats cards on report page */
+        .stats-card.success {
+            border-left-color: #10b981 !important;
+        }
+
+        .stats-card.danger {
+            border-left-color: #ef4444 !important;
+        }
+
+        .stats-card.warning {
+            border-left-color: #f59e0b !important;
+        }
+
+        .stats-card.info {
+            border-left-color: #3b82f6 !important;
+        }
+
+        /* Success rate bar modern style */
+        .success-rate-bar {
+            height: 6px;
+            border-radius: 10px;
+            background-color: var(--border-color);
+            overflow: hidden;
+        }
+
+        .success-rate-fill {
+            height: 100%;
+            transition: width 0.5s cubic-bezier(.4,0,.2,1);
+            border-radius: 10px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                {{ app_name }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api/reports">
+                            <i class="bi bi-code-square me-1"></i>
+                            API
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link btn btn-link theme-toggle" id="themeToggle" title="Toggle dark mode">
+                            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid px-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-5 py-4 bg-light border-top">
+        <div class="container text-center text-muted">
+            <small>{{ app_name }} - Making Ansible reports beautiful</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Dark Mode Toggle Script -->
+    <script>
+        // Get stored theme or default to light
+        const getStoredTheme = () => localStorage.getItem('theme') || 'light';
+        const setStoredTheme = theme => localStorage.setItem('theme', theme);
+
+        // Apply theme to document
+        const applyTheme = (theme) => {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            }
+        };
+
+        // Initialize theme on page load
+        applyTheme(getStoredTheme());
+
+        // Toggle theme
+        const toggleTheme = () => {
+            const currentTheme = getStoredTheme();
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setStoredTheme(newTheme);
+            applyTheme(newTheme);
+        };
+
+        // Add event listener when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

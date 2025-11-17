@@ -1,0 +1,9 @@
+# AWX Configuration
+
+platform:
+  name: "AWX"
+  shortName: "AWX"
+  docsUrl: "https://docs.ansible.com/automation-controller/latest/html/userguide/notifications.html"
+
+app:
+  name: "Ansible Lens - AWX Edition"

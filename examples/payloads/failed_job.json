@@ -1,0 +1,19 @@
+{
+  "id": 102,
+  "name": "Update Database Servers",
+  "status": "failed",
+  "created": "2025-01-15T11:00:00Z",
+  "started": "2025-01-15T11:00:10Z",
+  "finished": "2025-01-15T11:02:45Z",
+  "elapsed": 155.0,
+  "playbook": "update_database.yml",
+  "inventory": "Production",
+  "limit": "db-servers",
+  "url": "https://automation.example.com/#/jobs/playbook/102",
+  "host_status_counts": {
+    "ok": 2,
+    "changed": 1,
+    "failures": 2,
+    "dark": 1
+  }
+}

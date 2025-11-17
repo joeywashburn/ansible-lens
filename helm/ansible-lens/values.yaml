@@ -1,0 +1,119 @@
+# Default values for ansible-lens
+
+replicaCount: 1
+
+image:
+  repository: ansible-lens
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Platform Configuration
+# Choose: OLAM or AWX
+platform:
+  name: "OLAM"  # Oracle Linux Automation Manager
+  shortName: "OLAM"
+  docsUrl: "https://docs.oracle.com/en/operating-systems/oracle-linux/automation-manager/"
+
+# Application settings
+app:
+  name: "Ansible Lens"
+  port: 8000
+
+# PostgreSQL Database Configuration
+postgresql:
+  enabled: true
+  auth:
+    username: ansible_lens
+    password: ansible_lens_password
+    database: ansible_lens
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: ""  # Use default storage class
+
+# External PostgreSQL (if postgresql.enabled=false)
+externalDatabase:
+  host: ""
+  port: 5432
+  database: ansible_lens
+  username: ansible_lens
+  password: ansible_lens_password
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: ansible-lens.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: ansible-lens-tls
+  #    hosts:
+  #      - ansible-lens.local
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Security Context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+
+# Liveness and Readiness Probes
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3

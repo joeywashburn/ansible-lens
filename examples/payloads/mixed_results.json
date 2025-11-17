@@ -1,0 +1,19 @@
+{
+  "id": 103,
+  "name": "System Updates - All Servers",
+  "status": "successful",
+  "created": "2025-01-15T12:00:00Z",
+  "started": "2025-01-15T12:00:15Z",
+  "finished": "2025-01-15T12:15:00Z",
+  "elapsed": 885.0,
+  "playbook": "system_updates.yml",
+  "inventory": "All Servers",
+  "limit": null,
+  "url": "https://automation.example.com/#/jobs/playbook/103",
+  "host_status_counts": {
+    "ok": 25,
+    "changed": 18,
+    "failures": 0,
+    "dark": 0
+  }
+}

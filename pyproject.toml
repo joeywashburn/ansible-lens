@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ansible-lens"
+version = "1.0.0"
+description = "Transform raw Ansible automation output into beautiful, user-friendly reports"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Joey Washburn", email = "noreply@github.com"}
+]
+maintainers = [
+    {name = "Joey Washburn", email = "noreply@github.com"}
+]
+keywords = [
+    "ansible",
+    "automation",
+    "reporting",
+    "olam",
+    "awx",
+    "dashboard",
+    "monitoring"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Topic :: System :: Monitoring",
+    "Topic :: System :: Systems Administration",
+]
+
+dependencies = [
+    "fastapi==0.109.0",
+    "uvicorn[standard]==0.27.0",
+    "sqlalchemy==2.0.25",
+    "psycopg2-binary==2.9.9",
+    "pydantic==2.5.3",
+    "pydantic-settings==2.1.0",
+    "python-dateutil==2.8.2",
+    "jinja2==3.1.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "requests==2.32.3",
+    "black==24.1.1",
+    "flake8==7.0.0",
+    "mypy==1.8.0",
+    "pytest==8.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/joeywashburn/ansible-lens"
+Documentation = "https://github.com/joeywashburn/ansible-lens#readme"
+Repository = "https://github.com/joeywashburn/ansible-lens"
+Issues = "https://github.com/joeywashburn/ansible-lens/issues"
+
+[tool.black]
+line-length = 100
+target-version = ['py311', 'py312']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | build
+  | dist
+)/
+'''
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

@@ -1,0 +1,9 @@
+# Oracle Linux Automation Manager (OLAM) Configuration
+
+platform:
+  name: "OLAM"
+  shortName: "OLAM"
+  docsUrl: "https://docs.oracle.com/en/operating-systems/oracle-linux/automation-manager/"
+
+app:
+  name: "Ansible Lens - OLAM Edition"

@@ -1,0 +1,19 @@
+{
+  "id": 101,
+  "name": "Deploy Production Web Servers",
+  "status": "successful",
+  "created": "2025-01-15T10:00:00Z",
+  "started": "2025-01-15T10:00:05Z",
+  "finished": "2025-01-15T10:05:30Z",
+  "elapsed": 325.5,
+  "playbook": "deploy_webservers.yml",
+  "inventory": "Production",
+  "limit": "webservers",
+  "url": "https://automation.example.com/#/jobs/playbook/101",
+  "host_status_counts": {
+    "ok": 8,
+    "changed": 5,
+    "failures": 0,
+    "dark": 0
+  }
+}

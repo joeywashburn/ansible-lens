@@ -1,0 +1,19 @@
+apiVersion: v2
+name: ansible-lens
+description: Transform raw Ansible automation output into beautiful, user-friendly reports that everyone can understand
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - ansible
+  - automation
+  - olam
+  - awx
+  - reporting
+  - monitoring
+home: https://github.com/joeywashburn/ansible-lens
+sources:
+  - https://github.com/joeywashburn/ansible-lens
+maintainers:
+  - name: Joey Washburn
+    url: https://github.com/joeywashburn

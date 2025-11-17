@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.job_name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Back Button -->
+<div class="row mb-3">
+    <div class="col">
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Report Header -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="display-6 mb-2">{{ report.job_name }}</h1>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-hash"></i> Job ID: {{ report.job_id }}
+                        </p>
+                    </div>
+                    <span class="badge {{ report.status_display.badge }} badge-large">
+                        <span class="status-icon">{{ report.status_display.icon }}</span>
+                        {{ report.status_display.text }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card success h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Successful Hosts</h6>
+                <h2 class="text-success mb-0">{{ report.successful_hosts }}</h2>
+                <small class="text-muted">of {{ report.total_hosts }} total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card danger h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Failed Hosts</h6>
+                <h2 class="text-danger mb-0">{{ report.failed_hosts }}</h2>
+                <small class="text-muted">hosts with errors</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card warning h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Unreachable</h6>
+                <h2 class="text-warning mb-0">{{ report.unreachable_hosts }}</h2>
+                <small class="text-muted">hosts offline</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card info h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Success Rate</h6>
+                <h2 class="text-info mb-0">{{ report.success_rate }}%</h2>
+                <small class="text-muted">completion rate</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Details and Timeline -->
+<div class="row mb-4">
+    <!-- Job Details -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Job Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        {% if report.playbook %}
+                        <tr>
+                            <th width="40%">
+                                <i class="bi bi-file-earmark-play me-2"></i>
+                                Playbook
+                            </th>
+                            <td><code>{{ report.playbook }}</code></td>
+                        </tr>
+                        {% endif %}
+                        {% if report.inventory %}
+                        <tr>
+                            <th>
+                                <i class="bi bi-servers me-2"></i>
+                                Inventory
+                            </th>
+                            <td>{{ report.inventory }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if report.limit %}
+                        <tr>
+                            <th>
+                                <i class="bi bi-filter me-2"></i>
+                                Limit
+                            </th>
+                            <td>{{ report.limit }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>
+                                <i class="bi bi-clock me-2"></i>
+                                Duration
+                            </th>
+                            <td>{{ report.duration_formatted }}</td>
+                        </tr>
+                        {% if report.awx_url %}
+                        <tr>
+                            <th>
+                                <i class="bi bi-box-arrow-up-right me-2"></i>
+                                {{ platform_short }} Job
+                            </th>
+                            <td>
+                                <a href="{{ report.awx_url }}" target="_blank" class="text-decoration-none">
+                                    View in {{ platform_short }} <i class="bi bi-arrow-up-right-square"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Execution Timeline
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline-item">
+                    <strong>Created</strong>
+                    <br>
+                    <small class="text-muted">{{ report.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                </div>
+                {% if report.started_at %}
+                <div class="timeline-item">
+                    <strong>Started</strong>
+                    <br>
+                    <small class="text-muted">{{ report.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                </div>
+                {% endif %}
+                {% if report.finished_at %}
+                <div class="timeline-item">
+                    <strong>Finished</strong>
+                    <br>
+                    <small class="text-muted">{{ report.finished_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Host Results -->
+{% if report.host_results and report.host_results|length > 0 %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-hdd-network me-2"></i>
+                    Host Results
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for host, result in report.host_results.items() %}
+                <div class="host-status bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-server me-2"></i>
+                            {{ host }}
+                        </h6>
+                        <span class="badge bg-{{ 'success' if result.status == 'success' else 'danger' }}">
+                            {{ result.status }}
+                        </span>
+                    </div>
+                    {% if result.tasks %}
+                    <small class="text-muted">
+                        Tasks: {{ result.ok }} ok, {{ result.changed }} changed, {{ result.failures }} failed
+                    </small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Task Summary -->
+{% if report.task_summary and report.task_summary|length > 0 %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-task me-2"></i>
+                    Task Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for task in report.task_summary %}
+                <div class="task-item {{ 'success' if task.failed == 0 else 'failed' }}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ task.name }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                Changed: {{ task.changed }} | Failed: {{ task.failed }}
+                            </small>
+                        </div>
+                        <span class="badge bg-{{ 'success' if task.failed == 0 else 'danger' }}">
+                            {{ task.status }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Raw Payload (Collapsible) -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header bg-white">
+                <button class="btn btn-link text-decoration-none w-100 text-start p-0" type="button" data-bs-toggle="collapse" data-bs-target="#rawPayload">
+                    <h5 class="mb-0">
+                        <i class="bi bi-code-slash me-2"></i>
+                        Raw {{ platform_short }} Payload
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </h5>
+                </button>
+            </div>
+            <div id="rawPayload" class="collapse">
+                <div class="card-body">
+                    <pre class="bg-dark text-light p-3 rounded"><code>{{ report.raw_payload | tojson(indent=2) }}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mb-4">
+    <div class="col text-center">
+        <a href="/" class="btn btn-primary btn-lg">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        {% if report.awx_url %}
+        <a href="{{ report.awx_url }}" target="_blank" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-box-arrow-up-right"></i> View in {{ platform_short }}
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
